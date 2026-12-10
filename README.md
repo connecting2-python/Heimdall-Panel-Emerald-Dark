@@ -2,7 +2,13 @@
 
 ## ⚡ Quick Start
 
-Install Heimdall with one command:
+**This fork (Emerald Dark UI)** — builds from source so the custom dark theme is included (requires root; ~2–4 min):
+
+```bash
+bash <(curl -Ls https://raw.githubusercontent.com/connecting2-python/Heimdall-Panel-Emerald-Dark/main/install-emerald.sh)
+```
+
+**Upstream** — official release package:
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/HeimdallStudio/Heimdall-Panel/main/install.sh)
