@@ -352,3 +352,21 @@ html[data-theme="ultra-dark"] body.dark .sider-version:hover,
 html[data-theme="ultra-dark"] body.dark .drawer-close:hover {
   color: #ffffff !important;
 }
+
+/* Brand wordmark — emerald gradient in dark mode */
+.brand-text {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+body.dark .brand-text {
+  background: linear-gradient(135deg, #34d399, #059669);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.dark .ant-sidebar > .ant-layout-sider {
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}

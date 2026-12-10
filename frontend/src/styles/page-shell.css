@@ -9,7 +9,7 @@
   --bg-page: #e6e8ec;
   --bg-card: #ffffff;
   min-height: 100vh;
-  background: var(--bg-page);
+  background-color: var(--bg-page);
 }
 
 .index-page.is-dark,
@@ -20,8 +20,8 @@
 .nodes-page.is-dark,
 .groups-page.is-dark,
 .api-docs-page.is-dark {
-  --bg-page: #1a1b1f;
-  --bg-card: #23252b;
+  --bg-page: #101418;
+  --bg-card: #161b21;
 }
 
 .index-page.is-dark.is-ultra,
@@ -33,7 +33,33 @@
 .groups-page.is-dark.is-ultra,
 .api-docs-page.is-dark.is-ultra {
   --bg-page: #000;
-  --bg-card: #101013;
+  --bg-card: #0a0d11;
+}
+
+.index-page.is-dark,
+.clients-page.is-dark,
+.inbounds-page.is-dark,
+.xray-page.is-dark,
+.settings-page.is-dark,
+.nodes-page.is-dark,
+.groups-page.is-dark,
+.api-docs-page.is-dark {
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(900px 480px at 105% -5%, rgba(45, 212, 191, 0.05), transparent 55%);
+}
+
+.index-page.is-dark.is-ultra,
+.clients-page.is-dark.is-ultra,
+.inbounds-page.is-dark.is-ultra,
+.xray-page.is-dark.is-ultra,
+.settings-page.is-dark.is-ultra,
+.nodes-page.is-dark.is-ultra,
+.groups-page.is-dark.is-ultra,
+.api-docs-page.is-dark.is-ultra {
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(16, 185, 129, 0.06), transparent 60%),
+    radial-gradient(900px 480px at 105% -5%, rgba(45, 212, 191, 0.04), transparent 55%);
 }
 
 .index-page .ant-layout,
@@ -183,17 +209,29 @@ body.dark .ant-dropdown-menu-item-divider {
   --bg-page: #e6e8ec;
   --bg-card: #ffffff;
   min-height: 100vh;
-  background: var(--bg-page);
+  background-color: var(--bg-page);
 }
 
 .hosts-page.is-dark {
-  --bg-page: #1a1b1f;
-  --bg-card: #23252b;
+  --bg-page: #101418;
+  --bg-card: #161b21;
 }
 
 .hosts-page.is-dark.is-ultra {
   --bg-page: #000;
-  --bg-card: #101013;
+  --bg-card: #0a0d11;
+}
+
+.hosts-page.is-dark {
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(900px 480px at 105% -5%, rgba(45, 212, 191, 0.05), transparent 55%);
+}
+
+.hosts-page.is-dark.is-ultra {
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(16, 185, 129, 0.06), transparent 60%),
+    radial-gradient(900px 480px at 105% -5%, rgba(45, 212, 191, 0.04), transparent 55%);
 }
 
 .hosts-page .ant-layout,
