@@ -12,7 +12,8 @@
 #  Env overrides:
 #    HEIMDALL_REPO      git URL to clone (default: this fork)
 #    HEIMDALL_SRC_DIR   where to clone/build (default: /opt/heimdall-panel)
-#    NODE_VERSION        Node LTS version to install (default: 22.14.0)
+#    NODE_VERSION        Node LTS version to install when the system Node lacks
+#                        `node:sqlite` (default: latest LTS)
 # =============================================================================
 set -euo pipefail
 
@@ -27,7 +28,7 @@ REPO="${HEIMDALL_REPO:-https://github.com/connecting2-python/Heimdall-Panel-Emer
 SRC_DIR="${HEIMDALL_SRC_DIR:-/opt/heimdall-panel}"
 INSTALL_DIR="/usr/local/x-ui"
 BIN="$INSTALL_DIR/x-ui"
-NODE_VERSION="${NODE_VERSION:-22.14.0}"
+NODE_VERSION="${NODE_VERSION:-}"
 
 # ---------------------------------------------------------------- root check
 if [[ $EUID -ne 0 ]]; then
@@ -95,19 +96,41 @@ case "${release}" in
 esac
 
 # ---------------------------------------------------------- Node.js toolchain
+# Vite 8 imports `node:sqlite`, which is only available on newer Node builds.
+# We therefore accept an existing Node only if it actually provides that
+# module; otherwise we install the latest Node LTS (or $NODE_VERSION).
 ensure_node() {
-  if command -v node >/dev/null 2>&1 && [[ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ]]; then
-    info "Using existing Node.js $(node -v)"
+  if command -v node >/dev/null 2>&1 && node -e 'require("node:sqlite")' >/dev/null 2>&1; then
+    info "Using existing Node.js $(node -v) (supports node:sqlite)"
     return
   fi
-  log "Installing Node.js v${NODE_VERSION} (official build)..."
-  local tarball="node-v${NODE_VERSION}-linux-${NODE_ARCH}"
-  local dl="https://nodejs.org/dist/v${NODE_VERSION}/${tarball}.tar.xz"
+
+  local v="$NODE_VERSION"
+  if [[ -z "$v" ]]; then
+    log "Resolving latest Node LTS version..."
+    if command -v node >/dev/null 2>&1; then
+      v=$(node -e 'fetch("https://nodejs.org/dist/index.json").then(r=>r.json()).then(a=>{const x=a.find(i=>i.lts);if(x)console.log(x.version.replace(/^v/,""));else process.exit(1)}).catch(()=>process.exit(1))') \
+        || true
+    fi
+    if [[ -z "$v" ]]; then
+      # Fallback when no node exists yet: derive the version from the
+      # latest-v24.x SHASUMS listing (curl only, no node needed).
+      v=$(curl -fsSL --retry 3 "https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt" \
+        | grep -o "node-v24\.[0-9.]*-linux-${NODE_ARCH}.tar.xz" \
+        | head -n1 | sed -E 's/node-(v[0-9.]+)-linux.*/\1/')
+    fi
+    [[ -n "$v" ]] || err "Could not determine a Node.js version to install"
+  fi
+
+  log "Installing Node.js ${v} (official build)..."
+  local tarball="node-${v}-linux-${NODE_ARCH}"
+  local dl="https://nodejs.org/dist/${v}/${tarball}.tar.xz"
   local tmp
   tmp=$(mktemp -d)
   curl -fsSL --retry 3 -o "$tmp/node.tar.xz" "$dl" || err "Failed to download Node.js (${dl})"
   tar -xJf "$tmp/node.tar.xz" -C "$tmp"
   install -d /usr/local/lib/nodejs
+  rm -rf "/usr/local/lib/nodejs/${tarball}"
   cp -a "$tmp/${tarball}" /usr/local/lib/nodejs/
   ln -sf "/usr/local/lib/nodejs/${tarball}/bin/node" /usr/local/bin/node
   ln -sf "/usr/local/lib/nodejs/${tarball}/bin/npm" /usr/local/bin/npm
